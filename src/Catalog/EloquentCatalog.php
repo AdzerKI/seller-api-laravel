@@ -19,7 +19,7 @@ final class EloquentCatalog implements CatalogSource
 
     public function records(): iterable
     {
-        $query = $this->catalog['model']::query();
+        $query = $this->catalog['model']::query()->with($this->catalog['with'] ?? []);
         if (! empty($this->catalog['scope'])) {
             $query->{$this->catalog['scope']}();
         }

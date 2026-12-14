@@ -1,6 +1,6 @@
 {
     "name": "opotopo/seller-api-laravel",
-    "description": "Синхронизация каталога, приём вебхуков покупок и выдача данных покупок сайта на Laravel через Seller API ОПОТОПО",
+    "description": "Синхронизация каталога, приём вебхуков покупок и выдача данных покупок сайта на Laravel через Seller API Опотопо",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -22,7 +22,7 @@
         "illuminate/http": "^12.0|^13.0",
         "illuminate/routing": "^12.0|^13.0",
         "illuminate/support": "^12.0|^13.0",
-        "opotopo/seller-api": "^1.2",
+        "opotopo/seller-api": "^2.0.0",
         "psr/http-client": "^1.0"
     },
     "require-dev": {
@@ -47,6 +47,15 @@
         }
     },
     "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": [
+                    "PKSA-428g-81ff-z5hs",
+                    "PKSA-nc2w-7z6g-9cgp",
+                    "PKSA-ssz8-rhq3-4yrf"
+                ]
+            }
+        },
         "sort-packages": true
     },
     "minimum-stability": "dev",

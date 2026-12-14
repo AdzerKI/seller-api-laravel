@@ -2,7 +2,7 @@
 
 # opotopo/seller-api-laravel
 
-Выгрузка каталога сайта на Laravel на площадку ОПОТОПО, приём вебхуков покупок и выдача данных покупок через Seller API.
+Выгрузка каталога сайта на Laravel на площадку Опотопо, приём вебхуков покупок и выдача данных покупок через Seller API.
 
 ```bash
 composer require opotopo/seller-api-laravel

@@ -4,7 +4,6 @@ namespace Opotopo\SellerApi\Laravel\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\FilesystemManager;
-use InvalidArgumentException;
 use Opotopo\SellerApi\Laravel\Catalog\EloquentCatalog;
 use Opotopo\SellerApi\Sync\Synchronizer;
 
@@ -14,7 +13,7 @@ class SyncCommand extends Command
         {--catalog= : Каталог конфигурации; без ключа — все каталоги}
         {--full : Отправить все позиции, включая неизменные}';
 
-    protected $description = 'Синхронизация каталога сайта с площадкой ОПОТОПО';
+    protected $description = 'Синхронизация каталога сайта с площадкой Опотопо';
 
     public function handle(Synchronizer $synchronizer, FilesystemManager $filesystems): int
     {
@@ -23,13 +22,12 @@ class SyncCommand extends Command
             fn (array $definition) => new EloquentCatalog($definition, $filesystems),
             config('opotopo.catalogs'),
         );
-        try {
-            $report = $synchronizer->run($catalogs, $catalog === null ? null : (string) $catalog, (bool) $this->option('full'));
-        } catch (InvalidArgumentException) {
+        if ($catalog !== null && ! isset($catalogs[$catalog])) {
             $this->error('Каталога «'.$catalog.'» нет в config/opotopo.php');
 
             return self::INVALID;
         }
+        $report = $synchronizer->run($catalogs, $catalog, (bool) $this->option('full'));
         $this->info(sprintf(
             'Заведено: %d, обновлено: %d, без изменений: %d, снято: %d, отказов: %d',
             $report->created,
