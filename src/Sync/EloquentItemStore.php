@@ -10,6 +10,8 @@ final class EloquentItemStore implements ItemStore
 {
     private const UNIQUE = ['catalog', 'model_key'];
 
+    private const PAGE = 1000;
+
     public function load(string $catalog): array
     {
         $states = [];
@@ -47,6 +49,8 @@ final class EloquentItemStore implements ItemStore
 
     public function delete(string $catalog, array $keys): void
     {
-        SyncedItem::query()->where('catalog', $catalog)->whereIn('model_key', $keys)->delete();
+        foreach (array_chunk($keys, self::PAGE) as $chunk) {
+            SyncedItem::query()->where('catalog', $catalog)->whereIn('model_key', $chunk)->delete();
+        }
     }
 }
