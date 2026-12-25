@@ -12,6 +12,7 @@ class SyncedItem extends Model
 
     protected $casts = [
         'error_details' => 'array',
+        'remarks' => 'array',
         'synced_at' => 'datetime',
     ];
 }

@@ -5,6 +5,7 @@ namespace Opotopo\SellerApi\Laravel\Console;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\FilesystemManager;
 use Opotopo\SellerApi\Laravel\Catalog\EloquentCatalog;
+use Opotopo\SellerApi\Problem;
 use Opotopo\SellerApi\Sync\Synchronizer;
 
 class SyncCommand extends Command
@@ -38,12 +39,12 @@ class SyncCommand extends Command
         ));
         if ($report->failures !== []) {
             $this->table(
-                ['Каталог', 'Артикул', 'Отказ', 'Детали'],
+                ['Каталог', 'Артикул', 'Отказ', 'Причина'],
                 array_map(fn (array $failure) => [
                     $failure['catalog'],
                     $failure['sku'],
                     $failure['error'],
-                    json_encode($failure['details'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    $failure['text'] ?? Problem::details($failure['details']),
                 ], $report->failures),
             );
         }
@@ -58,6 +59,28 @@ class SyncCommand extends Command
                     $gitSource['source']['webhookUrl'] ?? '',
                     self::fetchFailures($gitSource['source']),
                 ], $report->gitSources),
+            );
+        }
+        if ($report->unknownAttributes !== []) {
+            $this->table(
+                ['Каталог', 'Артикул', 'Характеристики, которых нет у категории'],
+                array_map(fn (array $unknown) => [
+                    $unknown['catalog'],
+                    $unknown['sku'],
+                    implode(', ', $unknown['attributes']),
+                ], $report->unknownAttributes),
+            );
+        }
+        if ($report->unknownBrands !== []) {
+            $this->table(
+                ['Каталог', 'Артикул', 'Бренд, которого нет у категории'],
+                array_map(array_values(...), $report->unknownBrands),
+            );
+        }
+        if ($report->unsupportedModels !== []) {
+            $this->table(
+                ['Каталог', 'Артикул', '3D-модель, которую категория не принимает'],
+                array_map(array_values(...), $report->unsupportedModels),
             );
         }
 

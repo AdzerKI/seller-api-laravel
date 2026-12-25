@@ -24,6 +24,8 @@ final class EloquentItemStore implements ItemStore
                 $record->error,
                 $record->error_details,
                 $record->synced_at?->toDateTimeImmutable(),
+                $record->error_text,
+                $record->remarks,
             );
         }
 
@@ -37,8 +39,10 @@ final class EloquentItemStore implements ItemStore
             'advertisement_id' => $state->advertisementId,
             'fingerprint' => $state->fingerprint,
             'error' => $state->error,
-            'error_details' => $state->errorDetails === null ? null : json_encode($state->errorDetails, JSON_THROW_ON_ERROR),
+            'error_details' => self::json($state->errorDetails),
             'synced_at' => $state->syncedAt,
+            'error_text' => $state->errorText,
+            'remarks' => self::json($state->remarks),
         ];
         SyncedItem::query()->upsert(
             ['catalog' => $catalog, 'model_key' => $state->key, ...$values],
@@ -52,5 +56,10 @@ final class EloquentItemStore implements ItemStore
         foreach (array_chunk($keys, self::PAGE) as $chunk) {
             SyncedItem::query()->where('catalog', $catalog)->whereIn('model_key', $chunk)->delete();
         }
+    }
+
+    private static function json(?array $value): ?string
+    {
+        return $value === null ? null : json_encode($value, JSON_THROW_ON_ERROR);
     }
 }

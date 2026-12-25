@@ -46,6 +46,7 @@ class SellerApiServiceProvider extends ServiceProvider
                     (bool) ($config['publish'] ?? true),
                     (int) ($config['retry']['times'] ?? 1),
                     (int) ($config['retry']['sleep_ms'] ?? 0),
+                    str_replace('_', '-', (string) $app['config']['app.locale']),
                 ),
             );
         });
